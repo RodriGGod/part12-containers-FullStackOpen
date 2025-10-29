@@ -1,0 +1,10 @@
+services:
+  backend:
+    image: todo-backend:12.6        # nombre local de la imagen
+    build: .                        # usa el Dockerfile del directorio actual
+    ports:
+      - "3000:3000"                 # HOST:CONTENEDOR (mismo puerto para no liarnos)
+    environment:
+      NODE_ENV: production
+      PORT: "3000"                  # si tu app respeta PORT, déjalo en 3000
+    restart: unless-stopped
