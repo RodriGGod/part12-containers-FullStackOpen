@@ -1,0 +1,13 @@
+Script started on 2025-10-29 18:44:39+01:00 [TERM="xterm-256color" TTY="/dev/pts/4" COLUMNS="120" LINES="30"]
+[?2004h]0;rodrigo@DESKTOP-RPJSM26: /mnt/c/GitHub/FullStackOpen/part12-containers-applications[01;32mrodrigo@DESKTOP-RPJSM26[00m:[01;34m/mnt/c/GitHub/FullStackOpen/part12-containers-applications[00m$ [7mecho "hello"[27m
+[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Cecho "hello"
+[A
+[?2004lhello
+[?2004h]0;rodrigo@DESKTOP-RPJSM26: /mnt/c/GitHub/FullStackOpen/part12-containers-applications[01;32mrodrigo@DESKTOP-RPJSM26[00m:[01;34m/mnt/c/GitHub/FullStackOpen/part12-containers-applications[00m$ [7mdocker run -it ubuntu bash  [27mdocker run -it ubuntu bash  
+[?2004l[?2004h]0;root@0b54d4fdcf11: /root@0b54d4fdcf11:/# [7mmkdir -p /usr/src/app [27mmkdir -p /usr/src/app 
+[?2004l[?2004h]0;root@0b54d4fdcf11: /root@0b54d4fdcf11:/# [7mtouch /usr/src/app/index.js[27mtouch /usr/src/app/index.js
+[?2004l[?2004h]0;root@0b54d4fdcf11: /root@0b54d4fdcf11:/# [K[7mls -la /usr/src/app[27mls -la /usr/src/app
+[?2004ltotal 8
+drwxr-xr-x 2 root root 4096 Oct 29 17:45 [0m[01;34m.[0m
+drwxr-xr-x 1 root root 4096 Oct 29 17:45 [01;34m..[0m
+-rw-r--r-- 1 root root    0 Oct 29 17:45
