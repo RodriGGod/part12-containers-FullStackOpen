@@ -1,0 +1,39 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20251031195958
+Username: DESKTOP-RPJSM26\Rodrigo
+RunAs User: DESKTOP-RPJSM26\Rodrigo
+Configuration Name: 
+Machine: DESKTOP-RPJSM26 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoLogo -NoProfile -NoExit -Command Remove-Module -Name PSReadline;$global:_warpOriginalPrompt = $function:global:prompt;if ($PSEdition -eq 'Desktop' -or $IsWindows) {;    $EP = [Microsoft.PowerShell.ExecutionPolicy];    if ((Get-ExecutionPolicy -Scope MachinePolicy) -eq $EP::Restricted -or (Get-ExecutionPolicy -Scope UserPolicy) -eq $EP::Restricted) {;        Write-Error 'ExecutionPolicy is Restricted. Unable to Warpify this PowerShell session.';    } elseif ((Get-ExecutionPolicy) -eq $EP::Restricted -and (Get-ExecutionPolicy -Scope MachinePolicy) -eq $EP::Undefined -and (Get-ExecutionPolicy -Scope UserPolicy) -eq $EP::Undefined) {;        $global:_warp_PSProcessExecPolicy = $(Get-ExecutionPolicy -Scope Process);        Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force;    };};function prompt {;    $function:global:prompt = $global:_warpOriginalPrompt;    $username = [Environment]::UserName;    $epoch = [int](New-TimeSpan -Start ([DateTime]::new(1970, 1, 1, 0, 0, 0, 0)) -End ([DateTime]::UtcNow)).TotalSeconds;    $random = Get-Random -Maximum 32768;    $global:_warpSessionId = [int64]"$epoch$random";    $msg = ConvertTo-Json -Compress -InputObject @{ hook = 'InitShell'; value = @{ session_id = $_warpSessionId; shell = 'pwsh'; user = $username; hostname = [System.Net.Dns]::GetHostName() } };    $encodedMsg = [BitConverter]::ToString([System.Text.Encoding]::UTF8.GetBytes($msg)).Replace('-', '');    $oscStart = "$([char]0x1b)]9278;";    $oscEnd = "`a";    $oscJsonMarker = 'd';    $oscParameterSeparator = ';';    Write-Host "${oscStart}${oscJsonMarker}${oscParameterSeparator}${encodedMsg}${oscEnd}";    return $null;}
+Process ID: 16368
+PSVersion: 5.1.26100.6899
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.6899
+BuildVersion: 10.0.26100.6899
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is .\script-answers\exercise12_8.txt
+]9278;d;7B2276616C7565223A7B22657869745F636F6465223A302C226E6578745F626C6F636B5F6964223A22707265636D642D31373631393336303634373534392D3334227D2C22686F6F6B223A22436F6D6D616E6446696E6973686564227D
+]9279
+PS>TerminatingError(Set-PSReadLineOption): "A parameter cannot be found that matches parameter name 'PredictionSource'."
+]9278;d;7B2276616C7565223A7B226769745F6272616E6368223A2231322E38222C22636F6E64615F656E76223A22222C226B7562655F636F6E666967223A22222C227669727475616C5F656E76223A22222C2273657373696F6E5F6964223A31373631393336303634373534392C22707331223A22222C22686F6E6F725F707331223A66616C73652C227270726F6D7074223A22222C226E6F64655F76657273696F6E223A22222C22707764223A22433A5C5C4769744875625C5C46756C6C537461636B4F70656E5C5C7061727431322D636F6E7461696E6572732D6170706C69636174696F6E735C5C746F646F2D6170705C5C746F646F2D6261636B656E64227D2C22686F6F6B223A22507265636D64227D
+]133;APS C:\GitHub\FullStackOpen\part12-containers-applications\todo-app\todo-backend> ]133;B]9279
+]9278;d;7B2276616C7565223A7B22636F6D6D616E64223A2223202E2E2E68617A206C6F73207061736F732E2E2E227D2C22686F6F6B223A2250726565786563227D
+]9279
+PS># ...haz los pasos...
+]9278;d;7B2276616C7565223A7B22657869745F636F6465223A302C226E6578745F626C6F636B5F6964223A22707265636D642D31373631393336303634373534392D3335227D2C22686F6F6B223A22436F6D6D616E6446696E6973686564227D
+]9279
+PS>TerminatingError(Set-PSReadLineOption): "A parameter cannot be found that matches parameter name 'PredictionSource'."
+]9278;d;7B2276616C7565223A7B226769745F6272616E6368223A2231322E38222C22636F6E64615F656E76223A22222C226B7562655F636F6E666967223A22222C227669727475616C5F656E76223A22222C2273657373696F6E5F6964223A31373631393336303634373534392C22707331223A22222C22686F6E6F725F707331223A66616C73652C227270726F6D7074223A22222C226E6F64655F76657273696F6E223A22222C22707764223A22433A5C5C4769744875625C5C46756C6C537461636B4F70656E5C5C7061727431322D636F6E7461696E6572732D6170706C69636174696F6E735C5C746F646F2D6170705C5C746F646F2D6261636B656E64227D2C22686F6F6B223A22507265636D64227D
+]133;APS C:\GitHub\FullStackOpen\part12-containers-applications\todo-app\todo-backend> ]133;B]9279
+]9278;d;7B2276616C7565223A7B22636F6D6D616E64223A2253746F702D5472616E736372697074227D2C22686F6F6B223A2250726565786563227D
+]9279
+PS>Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20251031195959
+**********************
