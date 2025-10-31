@@ -1,49 +1,87 @@
+// routes/todos.js
 const express = require('express');
-const { Todo } = require('../mongo')
+const mongoose = require('mongoose');
+const { Todo } = require('../mongo');
+
 const router = express.Router();
 
-/* GET todos listing. */
-router.get('/', async (_, res) => {
-  const todos = await Todo.find({})
-  res.send(todos);
+/* GET /todos - listar todos */
+router.get('/', async (_, res, next) => {
+  try {
+    const todos = await Todo.find({});
+    res.json(todos);
+  } catch (err) {
+    next(err);
+  }
 });
 
-/* POST todo to listing. */
-router.post('/', async (req, res) => {
-  const todo = await Todo.create({
-    text: req.body.text,
-    done: false
-  })
-  res.send(todo);
+/* POST /todos - crear un todo */
+router.post('/', async (req, res, next) => {
+  try {
+    const todo = await Todo.create({
+      text: req.body.text,
+      done: false
+    });
+    res.status(201).json(todo);
+  } catch (err) {
+    next(err);
+  }
 });
 
+/* Sub-router para /todos/:id */
 const singleRouter = express.Router();
 
+/* Middleware: cargar todo por id y validar ObjectId */
 const findByIdMiddleware = async (req, res, next) => {
-  const { id } = req.params
-  req.todo = await Todo.findById(id)
-  if (!req.todo) return res.sendStatus(404)
+  try {
+    const { id } = req.params;
 
-  next()
-}
+    // 400 si el id no es un ObjectId válido
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ error: 'malformed id' });
+    }
 
-/* DELETE todo. */
-singleRouter.delete('/', async (req, res) => {
-  await req.todo.delete()  
-  res.sendStatus(200);
+    const todo = await Todo.findById(id);
+    if (!todo) return res.sendStatus(404);
+
+    req.todo = todo;
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+/* DELETE /todos/:id - borrar un todo */
+singleRouter.delete('/', async (req, res, next) => {
+  try {
+    await req.todo.deleteOne();
+    res.sendStatus(200);
+  } catch (err) {
+    next(err);
+  }
 });
 
-/* GET todo. */
-singleRouter.get('/', async (req, res) => {
-  res.sendStatus(405); // Implement this
+/* GET /todos/:id - obtener un todo */
+singleRouter.get('/', (req, res) => {
+  res.json(req.todo);
 });
 
-/* PUT todo. */
-singleRouter.put('/', async (req, res) => {
-  res.sendStatus(405); // Implement this
+/* PUT /todos/:id - actualizar un todo */
+singleRouter.put('/', async (req, res, next) => {
+  try {
+    const { text, done } = req.body;
+
+    if (typeof text !== 'undefined') req.todo.text = text;
+    if (typeof done !== 'undefined') req.todo.done = done;
+
+    const updated = await req.todo.save(); // guarda con validaciones del schema
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
 });
 
-router.use('/:id', findByIdMiddleware, singleRouter)
-
+/* Montar el subrouter con el middleware */
+router.use('/:id', findByIdMiddleware, singleRouter);
 
 module.exports = router;
