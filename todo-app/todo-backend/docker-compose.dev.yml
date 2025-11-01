@@ -10,6 +10,17 @@ services:
     volumes:
       - ./mongo/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
       - mongo_data:/data/db
+  redis:
+    image: redis:7-alpine
+    container_name: todo-backend-redis-1
+    ports:
+      - "6378:6379"        # Exponemos 6379 del contenedor en 6378 del host
+    command: ["redis-server", "--appendonly", "no"]  # sin persistencia (vale para el ejercicio)
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
 
 volumes:
   mongo_data:
