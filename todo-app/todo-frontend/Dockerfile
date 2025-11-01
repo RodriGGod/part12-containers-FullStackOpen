@@ -1,24 +1,26 @@
-# Etapa 1: build con Node
-FROM node:20-alpine AS build-stage
+# ====== Etapa de tests ======
+FROM node:20 AS test
 WORKDIR /usr/src/app
-
-# Solo package* primero para cachear la instalación
-COPY package*.json ./
+COPY package.json package-lock.json ./
 RUN npm ci
-
-# Copia el resto del código
 COPY . .
+# Ejecuta tests; si fallan, el build falla
+RUN npm test
 
-# Recibe la URL y la expone como variable de entorno para el build
-ARG VITE_BACKEND_URL
-ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
-
-# Compila a /dist
+# ====== Etapa de build ======
+FROM node:20 AS build-stage
+WORKDIR /usr/src/app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+# Si usas VITE_BACKEND_URL en build, defínela ANTES del build:
+# ARG VITE_BACKEND_URL
+# ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
 RUN npm run build
 
-# Etapa 2: runtime mínimo con Nginx sirviendo estáticos
+# ====== Etapa final: Nginx sirviendo estáticos ======
 FROM nginx:1.25-alpine
-#SPA routing 
+# (opcional) si ya tienes un nginx.conf personalizado:
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-
 COPY --from=build-stage /usr/src/app/dist /usr/share/nginx/html
+EXPOSE 80
