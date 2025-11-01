@@ -12,15 +12,11 @@ services:
       - mongo_data:/data/db
   redis:
     image: redis:7-alpine
-    container_name: todo-backend-redis-1
     ports:
-      - "6378:6379"        # Exponemos 6379 del contenedor en 6378 del host
-    command: ["redis-server", "--appendonly", "no"]  # sin persistencia (vale para el ejercicio)
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 2s
-      retries: 10
+      - "6378:6379"
+    command: ["redis-server", "--appendonly", "yes"]   # <- activa persistencia AOF
+    volumes:
+      - ./redis_data:/data
 
 volumes:
   mongo_data:
