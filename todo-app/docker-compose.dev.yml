@@ -1,22 +1,62 @@
 services:
-  front:
-    image: todo-frontend-dev      # usa el nombre de tu imagen dev del frontend
+  frontend:
+    image: todo-frontend-dev          # ya construido con su dev.Dockerfile
     container_name: todo-frontend-dev
-    # Si necesitas hot reload desde el host, puedes montar el código:
-    # volumes:
-    #   - ./todo-frontend:/usr/src/app
-    # Si no expones el puerto, Nginx seguirá pudiendo alcanzar front:5173 dentro de la red
-    # (opcional) si quieres también acceder directo a Vite:
+    working_dir: /usr/src/app
+    volumes:
+      - ./todo-frontend:/usr/src/app
     ports:
-      - "5173:5173"               # opcional; útil para debug directo sin Nginx
-    # IMPORTANTE: Vite debe correr con "--host" en tu dev.Dockerfile
+      - "5173:5173"
+    command: ["npm","run","dev","--","--host"]
+
+  backend:
+    image: todo-backend-dev           # ya construido con su dev.Dockerfile (nodemon)
+    container_name: todo-backend-dev
+    working_dir: /usr/src/app
+    volumes:
+      - ./todo-backend:/usr/src/app
+    ports:
+      - "3000:3000"
+    environment:
+      # OJO: dentro de la red de compose usamos nombres de servicio, no localhost
+      - MONGO_URL=mongodb://the_username:the_password@mongo:27017/the_database?authSource=the_database
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - mongo
+      - redis
+
+  mongo:
+    image: mongo
+    container_name: todo-mongo-dev
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+      MONGO_INITDB_DATABASE: the_database
+    ports:
+      - "3456:27017"
+    volumes:
+      - ./todo-backend/mongo/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: todo-redis-dev
+    ports:
+      - "6378:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - ./redis_data:/data
 
   nginx:
     image: nginx:1.25-alpine
     container_name: reverse-proxy-dev
-    depends_on:
-      - front
-    ports:
-      - "8080:80"                 # punto de entrada desde el host
     volumes:
       - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  mongo_data:
