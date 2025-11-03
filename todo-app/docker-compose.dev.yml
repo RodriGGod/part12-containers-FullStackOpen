@@ -1,24 +1,25 @@
 services:
-  frontend:
-    image: todo-frontend-dev          # ya construido con su dev.Dockerfile
+  app:
+    image: todo-frontend-dev
     container_name: todo-frontend-dev
-    working_dir: /usr/src/app
+    build:
+      context: ./todo-frontend
+      dockerfile: dev.Dockerfile
     volumes:
-      - ./todo-frontend:/usr/src/app
-    ports:
-      - "5173:5173"
-    command: ["npm","run","dev","--","--host"]
-
-  backend:
-    image: todo-backend-dev           # ya construido con su dev.Dockerfile (nodemon)
-    container_name: todo-backend-dev
-    working_dir: /usr/src/app
-    volumes:
-      - ./todo-backend:/usr/src/app
-    ports:
-      - "3000:3000"
+      - ./todo-frontend/:/usr/src/app
+    # sin puertos expuestos (nginx hace el proxy)
     environment:
-      # OJO: dentro de la red de compose usamos nombres de servicio, no localhost
+      - VITE_BACKEND_URL=http://localhost:8080/api
+
+  server:
+    image: todo-backend-dev
+    container_name: todo-backend-dev
+    build:
+      context: ./todo-backend
+      dockerfile: dev.Dockerfile
+    volumes:
+      - ./todo-backend/:/usr/src/app
+    environment:
       - MONGO_URL=mongodb://the_username:the_password@mongo:27017/the_database?authSource=the_database
       - REDIS_URL=redis://redis:6379
     depends_on:
@@ -29,23 +30,21 @@ services:
     image: mongo
     container_name: todo-mongo-dev
     environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: example
-      MONGO_INITDB_DATABASE: the_database
-    ports:
-      - "3456:27017"
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=example
+      - MONGO_INITDB_DATABASE=the_database
     volumes:
       - ./todo-backend/mongo/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
       - mongo_data:/data/db
+    # sin puertos (no hacen falta para la red interna)
 
   redis:
     image: redis:7-alpine
     container_name: todo-redis-dev
-    ports:
-      - "6378:6379"
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
-      - ./redis_data:/data
+      - ./todo-backend/redis_data:/data
+    # sin puertos
 
   nginx:
     image: nginx:1.25-alpine
@@ -55,8 +54,8 @@ services:
     ports:
       - "8080:80"
     depends_on:
-      - frontend
-      - backend
+      - app
+      - server
 
 volumes:
   mongo_data:
