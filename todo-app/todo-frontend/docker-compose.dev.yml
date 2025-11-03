@@ -1,0 +1,17 @@
+services:
+  app:
+    container_name: todo-frontend-dev
+    image: todo-frontend-dev
+    build:
+      context: .
+      dockerfile: dev.Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      # Backend sigue fuera de contenedor en tu setup
+      - VITE_BACKEND_URL=http://localhost:3000
+    volumes:
+      # Mapea el código para hot reload
+      - ./:/usr/src/app
+      # Truco para que los node_modules del host NO pisen los del contenedor
+      - /usr/src/app/node_modules
