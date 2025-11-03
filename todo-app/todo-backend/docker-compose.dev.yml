@@ -1,3 +1,4 @@
+# todo-app/todo-backend/docker-compose.dev.yml
 services:
   mongo:
     image: mongo
@@ -10,13 +11,33 @@ services:
     volumes:
       - ./mongo/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js
       - mongo_data:/data/db
+
   redis:
     image: redis:7-alpine
     ports:
       - "6378:6379"
-    command: ["redis-server", "--appendonly", "yes"]   # <- activa persistencia AOF
+    command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - ./redis_data:/data
+
+  server:
+    build:
+      context: .
+      dockerfile: dev.Dockerfile   # usa tu Dockerfile de desarrollo con nodemon
+    container_name: todo-backend-dev
+    command: ["npm","run","dev"]   # nodemon ./bin/www
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./:/usr/src/app             # hot reload del código
+      - /usr/src/app/node_modules   # evita pisar node_modules del contenedor
+    environment:
+      # ¡OJO! Aquí no va "localhost". Usa los NOMBRES de los servicios.
+      - MONGO_URL=mongodb://the_username:the_password@mongo:27017/the_database?authSource=the_database
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - mongo
+      - redis
 
 volumes:
   mongo_data:
