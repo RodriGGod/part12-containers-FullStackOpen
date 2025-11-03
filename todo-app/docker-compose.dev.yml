@@ -1,0 +1,22 @@
+services:
+  front:
+    image: todo-frontend-dev      # usa el nombre de tu imagen dev del frontend
+    container_name: todo-frontend-dev
+    # Si necesitas hot reload desde el host, puedes montar el código:
+    # volumes:
+    #   - ./todo-frontend:/usr/src/app
+    # Si no expones el puerto, Nginx seguirá pudiendo alcanzar front:5173 dentro de la red
+    # (opcional) si quieres también acceder directo a Vite:
+    ports:
+      - "5173:5173"               # opcional; útil para debug directo sin Nginx
+    # IMPORTANTE: Vite debe correr con "--host" en tu dev.Dockerfile
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: reverse-proxy-dev
+    depends_on:
+      - front
+    ports:
+      - "8080:80"                 # punto de entrada desde el host
+    volumes:
+      - ./nginx.dev.conf:/etc/nginx/nginx.conf:ro
