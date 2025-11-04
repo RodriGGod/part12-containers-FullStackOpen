@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      # ⇣⇣⇣ CAMBIA ESTO ⇣⇣⇣
+      MONGODB_URI: "mongodb+srv://<usuario>:<pass>@<cluster>/<db>?retryWrites=true&w=majority"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/api/persons"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    build:
+      context: .                # <- contexto raíz para poder COPY nginx.conf
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "http://localhost/"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
