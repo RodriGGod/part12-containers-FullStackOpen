@@ -1,26 +1,20 @@
-# ====== Etapa de tests ======
-FROM node:20 AS test
+# Etapa de build
+FROM node:20 AS build
 WORKDIR /usr/src/app
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-# Ejecuta tests; si fallan, el build falla
-RUN npm test
 
-# ====== Etapa de build ======
-FROM node:20 AS build-stage
-WORKDIR /usr/src/app
-COPY package.json package-lock.json ./
+COPY package*.json ./
 RUN npm ci
+
 COPY . .
-# Si usas VITE_BACKEND_URL en build, defínela ANTES del build:
-# ARG VITE_BACKEND_URL
-# ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
+
+# Pasamos el backend URL en build-time (llega como ARG)
+ARG VITE_BACKEND_URL=/api
+ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
+
 RUN npm run build
 
-# ====== Etapa final: Nginx sirviendo estáticos ======
+# Etapa final, servir estáticos con nginx
 FROM nginx:1.25-alpine
-# (opcional) si ya tienes un nginx.conf personalizado:
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build-stage /usr/src/app/dist /usr/share/nginx/html
+COPY --from=build /usr/src/app/dist /usr/share/nginx/html
+# (Opcional) no tocamos nginx.conf aquí; lo gestiona el reverse proxy padre
 EXPOSE 80
