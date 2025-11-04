@@ -1,0 +1,31 @@
+{
+  "name": "part3",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "nodemon index.js",
+    "start-prod": "node index.js",
+    "build": "echo \"(no build step)\"",
+    "test": "echo \"No tests yet\" && exit 0",
+    "eslint": "eslint .",
+    "dev": "nodemon index.js"
+    
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "mongodb": "^6.10.0",
+    "mongoose": "^8.8.1",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.38.0",
+    "eslint": "^9.38.0",
+    "globals": "^16.4.0",
+    "nodemon": "^3.1.7"
+  }
+}

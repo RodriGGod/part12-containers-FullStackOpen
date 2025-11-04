@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Deployment pipeline
+
+on:
+  push:
+    branches: [ main ]              # CI + deploy en push/merge a main (si no #skip)
+  pull_request:
+    branches: [ main ]              # CI + deploy en PRs contra main (si no #skip)
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:                # ejecución manual
+    inputs:
+      deploy:
+        description: "Run deploy step?"
+        required: false
+        default: "true"
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install
+        run: npm ci || npm install
+
+      - name: Lint
+        run: npm run eslint
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test -- --ci
+        env:
+          CI: true
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    # Despliega si:
+    # 1) push a main SIN #skip en los mensajes de commit
+    # 2) pull_request hacia main SIN #skip en título o cuerpo del PR
+    # 3) workflow_dispatch manual con input deploy=true (por defecto)
+    if: >
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/main' &&
+       !contains(join(github.event.commits.*.message, ' '), '#skip'))
+      ||
+      (github.event_name == 'pull_request' &&
+       github.base_ref == 'main' &&
+       !contains((github.event.pull_request.title || ''), '#skip') &&
+       !contains((github.event.pull_request.body || ''), '#skip'))
+      ||
+      (github.event_name == 'workflow_dispatch' &&
+       (github.event.inputs.deploy == '' || github.event.inputs.deploy == 'true'))
+    steps:
+      - name: Trigger deployment (Render Deploy Hook API)
+        run: |
+          set -e
+          URL="https://api.render.com/deploy/srv-${{ secrets.RENDER_SERVICE_ID }}?key=${{ secrets.RENDER_API_KEY }}"
+          CODE=$(curl -sS -o /dev/null -w "%{http_code}" "$URL")
+          echo "Render API responded: $CODE"
+          test "$CODE" = "200"
